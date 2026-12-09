@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kochi Ramen Table</title>
+<meta name="claude:search" content="A full-screen scrollytelling website for a vegan ramen and dumpling cooking class in Kochi, Kerala. The whole landing is a watercolour cooking film that scrubs forward and backward as you scroll, with one short caption per stage, followed by a tiny booking form and WhatsApp button. Minimal text, cold-press paper, teal and miso-gold accents." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* VOICE: quiet, cinematic, hands-on. IDEA: the film IS the page — you cook by scrolling.
+   PICTURE: full-viewport watercolour film, scrubbed by scroll. COLOUR/TYPE: paper #F7F5F0, ink #1E292B,
+   teal #3A6B6C, miso gold #C98A3E; Cormorant Garamond + Plus Jakarta Sans. LAYOUT: pinned film, then one compact band to book. */
+:root{--paper:#F7F5F0;--ink:#1E292B;--ink2:#4A5759;--teal:#3A6B6C;--gold:#C98A3E;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Plus Jakarta Sans",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:600 .95rem var(--sans);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:#2C5556}
+.btn-wa{background:#1f8a4c;color:#fff}.btn-wa:hover{background:#18723e}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ============ THE FILM ============ -->
+<style>
+.film-track{height:720vh;position:relative;background:#263033}
+.film-stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#dfe3e6}
+.film-stage video,.film-stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.film-stage .poster{transition:opacity .6s}
+.film-stage.ready .poster{opacity:0}
+.shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,30,32,.58) 0%,rgba(20,30,32,.12) 38%,transparent 60%),linear-gradient(to bottom,rgba(20,30,32,.35),transparent 22%);pointer-events:none}
+/* top bar */
+.bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,4vw,48px);color:#fff;z-index:3}
+.brand{font-family:var(--serif);font-size:1.5rem;font-weight:600;text-decoration:none;color:#fff;letter-spacing:.01em}
+.bar .btn{min-height:40px;padding:0 18px;font-size:.85rem;background:rgba(247,245,240,.92);color:var(--ink)}
+.bar .btn:hover{background:#fff}
+.bar .right{display:flex;gap:8px;align-items:center}
+.snd{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:rgba(20,30,32,.25);color:#fff;font:600 .85rem var(--sans);cursor:pointer;display:inline-flex;gap:8px;align-items:center;backdrop-filter:blur(6px)}
+.snd .eq{display:flex;gap:2px;align-items:flex-end;height:12px}.snd .eq i{width:3px;background:#F3D9A4;height:4px;border-radius:1px}
+.snd.on .eq i{animation:eq .8s ease-in-out infinite}.snd.on .eq i:nth-child(2){animation-delay:.2s}.snd.on .eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{50%{height:12px}}
+/* opening title */
+.title{position:absolute;inset:0;display:grid;place-items:end center;text-align:center;color:#fff;padding:0 6vw clamp(40px,10vh,110px);z-index:2;transition:opacity .35s,transform .35s;pointer-events:none}
+.title h1{font-size:clamp(2.8rem,8vw,6.4rem);text-shadow:0 2px 24px rgba(0,0,0,.35);margin-bottom:18px}
+.title h1 em{font-style:italic;color:#F3D9A4}
+.title p{font-size:clamp(1rem,1.6vw,1.2rem);font-weight:500;opacity:.95;text-shadow:0 1px 12px rgba(0,0,0,.4)}
+.title .hint{margin-top:34px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.title.gone{opacity:0;transform:translateY(-14px)}
+/* stage captions */
+.cap{position:absolute;left:clamp(18px,4vw,48px);right:clamp(18px,4vw,48px);bottom:clamp(28px,6vh,64px);color:#fff;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;opacity:0;transition:opacity .35s}
+.cap.show{opacity:1}
+.cap .n{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:#F3D9A4;display:block;margin-bottom:4px}
+.cap h2{font-size:clamp(2rem,5vw,4rem);color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.4);transition:opacity .3s,transform .3s}
+.cap h2.swap{opacity:0;transform:translateY(10px)}
+.ticks{display:flex;gap:6px;align-items:flex-end;padding-bottom:8px}
+.ticks i{display:block;width:clamp(22px,4vw,44px);height:3px;background:rgba(255,255,255,.35);border-radius:2px;transition:background .3s,height .3s}
+.ticks i.done{background:rgba(255,255,255,.8)}.ticks i.on{background:#F3D9A4;height:5px}
+/* closing overlay */
+.close{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;z-index:2;opacity:0;transition:opacity .45s;pointer-events:none;padding:0 6vw}
+.close.show{opacity:1;pointer-events:auto}
+.close h2{font-size:clamp(2.4rem,6.5vw,5rem);color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.4);margin-bottom:22px}
+.close .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.close .btn-ghost{background:rgba(247,245,240,.92);color:var(--ink)}
+.loading{position:absolute;left:50%;bottom:50%;transform:translate(-50%,50%);background:rgba(247,245,240,.9);color:var(--ink);padding:9px 16px;border-radius:999px;font-size:.85rem;font-weight:600;z-index:4;display:flex;gap:9px;align-items:center;transition:opacity .4s}
+.loading i{width:13px;height:13px;border-radius:50%;border:2px solid var(--teal);border-right-color:transparent;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.film-stage.ready .loading{opacity:0;pointer-events:none}
+@media(max-width:600px){.cap{grid-template-columns:1fr}.ticks{order:-1;padding-bottom:0}.bar .btn span{display:none}}
+</style>
+<div class="film-track" id="track">
+  <div class="film-stage" id="stage">
+    <img class="poster" src="poster.jpg" alt="" aria-hidden="true" />
+    <audio id="music" src="koto.mp3" loop preload="none"></audio>
+    <video id="film" src="ramen-cooking.mp4" muted playsinline preload="auto" aria-label="Watercolour film of the six stages of making vegan ramen and dumplings, controlled by scrolling"></video>
+    <div class="shade"></div>
+    <div class="loading"><i></i>Warming the broth…</div>
+
+    <div class="bar">
+      <a href="#top" class="brand">Kochi Ramen Table</a>
+      <div class="right">
+        <button type="button" class="snd" id="snd" aria-pressed="false" aria-label="Play music"><span class="eq"><i></i><i></i><i></i></span><span class="lbl">Listen</span></button>
+        <a href="#book" class="btn">Book<span>&nbsp;a table</span></a>
+      </div>
+    </div>
+
+    <div class="title" id="title">
+      <div>
+        <h1>Scroll to <em>cook</em>.</h1>
+        <p>A hands-on vegan ramen &amp; dumpling class in Kochi — for bridal showers, friends, dates, or just you.</p>
+        <div class="hint">↓ keep scrolling</div>
+      </div>
+    </div>
+
+    <div class="cap" id="cap">
+      <div><span class="n" id="capN">Stage 01</span><h2 id="capT">Knife work &amp; aromatics</h2></div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+
+    <div class="close" id="close">
+      <div>
+        <h2>Now make it for real.</h2>
+        <div class="row"><a href="#book" class="btn btn-primary">Book a table</a><a href="#book" class="btn btn-ghost">Open weekend batches</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BRIDGE ============ -->
+<style>
+.bridge{position:relative;min-height:62vh;display:grid;place-items:center;text-align:center;color:#fff;padding:clamp(56px,10vw,120px) max(5vw,18px);overflow:hidden;background:#2a3538}
+.bridge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:saturate(.8)}
+.bridge::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,30,32,.1),rgba(20,30,32,.55) 70%,var(--paper) 100%)}
+.bridge>div{position:relative;z-index:1;max-width:820px}
+.bridge h2{font-size:clamp(2.4rem,6vw,4.8rem);color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.4);margin-bottom:16px}
+.bridge p{font-size:clamp(1rem,1.5vw,1.2rem);opacity:.92;max-width:38em;margin:0 auto}
+</style>
+<section class="bridge" aria-label="About the class">
+  <img src="last.jpg" alt="" aria-hidden="true" />
+  <div>
+    <h2>Three hours. Six stages. Your hands.</h2>
+    <p>That film is the class, start to finish. You do every stage yourself, at a long shared table in Kochi — then you eat it.</p>
+  </div>
+</section>
+
+<!-- ============ THE TABLE (photos) ============ -->
+<style>
+.table{padding:clamp(40px,7vw,96px) max(5vw,18px) 0}
+.table .in{max-width:1240px;margin:0 auto}
+.table h2{font-size:clamp(2rem,4.5vw,3.4rem);margin-bottom:8px}
+.table .sub{color:var(--ink2);margin-bottom:26px;max-width:40em}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(120px,16vw,220px);gap:12px}
+.ph{position:relative;border-radius:18px;overflow:hidden;background:#e4e1d8;margin:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.empty img{display:none}
+.ph.empty{background:repeating-linear-gradient(135deg,#ece9e1 0 14px,#e4e1d8 14px 28px);border:1.5px dashed rgba(30,41,43,.25)}
+.ph.empty::after{content:attr(data-slot);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;font:500 .85rem var(--sans);color:var(--ink2)}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;color:#fff;font-size:.82rem;font-weight:500;background:linear-gradient(transparent,rgba(20,30,32,.6))}
+.ph.empty figcaption{display:none}
+.g1{grid-column:span 7;grid-row:span 2}.g2{grid-column:span 5}.g3{grid-column:span 5}.g4{grid-column:span 4}.g5{grid-column:span 4}.g6{grid-column:span 4}
+.sample{font-size:.8rem;color:var(--ink2);font-style:italic;margin-top:12px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(110px,28vw,180px)}.g1{grid-column:span 6}.g2,.g3{grid-column:span 3}.g4,.g5,.g6{grid-column:span 2}}
+</style>
+<section class="table" id="table">
+  <div class="in">
+    <h2>This is the table.</h2>
+    <p class="sub">A small studio kitchen in Kochi, one long table, bamboo steamers and a lot of flour on everyone's hands.</p>
+    <div class="grid">
+      <figure class="ph g1" data-slot="Photo: the long table, mid-class"><img src="photos/table.jpg" alt="The long shared table during a class" /><figcaption>The long table, mid-class</figcaption></figure>
+      <figure class="ph g2" data-slot="Photo: the studio kitchen"><img src="photos/kitchen.jpg" alt="The studio kitchen" /><figcaption>The studio kitchen</figcaption></figure>
+      <figure class="ph g3" data-slot="Photo: a guest's first dumplings"><img src="photos/pleats.jpg" alt="A guest's first hand-pleated dumplings" /><figcaption>Somebody's first pleats</figcaption></figure>
+      <figure class="ph g4" data-slot="Photo: bamboo steamers"><img src="photos/steamers.jpg" alt="Bamboo steamers on the stove" /><figcaption>Steamers on</figcaption></figure>
+      <figure class="ph g5" data-slot="Photo: a bridal shower group"><img src="photos/group.jpg" alt="A bridal shower group in aprons" /><figcaption>A bridal shower, aprons on</figcaption></figure>
+      <figure class="ph g6" data-slot="Photo: the finished bowl"><img src="photos/bowl.jpg" alt="A finished bowl of ramen" /><figcaption>The bowl you leave with</figcaption></figure>
+    </div>
+    <p class="sample">Drop your photos into the <code>photos/</code> folder with these names and the slots fill themselves.</p>
+  </div>
+</section>
+
+<!-- ============ HOST + DETAILS ============ -->
+<style>
+.host{padding:clamp(40px,7vw,96px) max(5vw,18px)}
+.host .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hcard{display:grid;grid-template-columns:clamp(96px,14vw,150px) 1fr;gap:20px;align-items:center}
+.face{aspect-ratio:1;border-radius:50%;overflow:hidden;background:#e4e1d8;position:relative}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face.empty img{display:none}.face.empty{border:1.5px dashed rgba(30,41,43,.25);background:repeating-linear-gradient(135deg,#ece9e1 0 10px,#e4e1d8 10px 20px)}
+.face.empty::after{content:"Host photo";position:absolute;inset:0;display:grid;place-items:center;font:500 .75rem var(--sans);color:var(--ink2)}
+.hcard h3{font-size:1.9rem;margin-bottom:4px}
+.hcard .role{font-family:var(--serif);font-style:italic;color:var(--teal);font-size:1.1rem;margin-bottom:8px}
+.hcard p{color:var(--ink2);font-size:.98rem}
+.deets{background:#fff;border:1px solid rgba(30,41,43,.1);border-radius:22px;padding:clamp(22px,3vw,32px);display:grid;gap:18px}
+.deets .big{font-family:var(--serif);font-size:clamp(2.2rem,4vw,3.2rem);font-weight:600;line-height:1}
+.deets .big small{font:500 .95rem var(--sans);color:var(--ink2);margin-left:8px}
+.deets dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:.95rem}
+.deets dt{color:var(--ink2)}.deets dd{font-weight:600}
+.deets .next{display:flex;flex-wrap:wrap;gap:8px}
+.deets .next span{font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(58,107,108,.1);color:#2C5556}
+.deets .next span.few{background:rgba(201,138,62,.15);color:#8a5a1f}
+@media(max-width:800px){.host .in{grid-template-columns:1fr}}
+@media(max-width:420px){.hcard{grid-template-columns:1fr;justify-items:start}.face{width:110px}}
+</style>
+<section class="host" id="host">
+  <div class="in">
+    <div class="hcard">
+      <div class="face"><img src="photos/host.jpg" alt="The host" /></div>
+      <div>
+        <h3>Meera Nair</h3>
+        <p class="role">Cook &amp; host, Kochi Ramen Table</p>
+        <p>Learned to pull noodles in a Fukuoka ramen-ya, came home to Kochi and couldn't find a bowl without pork. So she started making them — and teaching.</p>
+        <p class="sample">Sample host bio — replace with your own name and story.</p>
+      </div>
+    </div>
+    <div class="deets">
+      <div class="big">₹2,400<small>per person · all ingredients &amp; the meal</small></div>
+      <dl>
+        <dt>Open batches</dt><dd>Saturdays &amp; Sundays, 11 am and 4 pm</dd>
+        <dt>Length</dt><dd>About 3 hours</dd>
+        <dt>Private table</dt><dd>8–16 guests, any day, from ₹2,100 per person</dd>
+        <dt>Where</dt><dd>Fort Kochi — address sent with your booking</dd>
+      </dl>
+      <div><div style="font-size:.85rem;color:var(--ink2);margin-bottom:8px">Next open batches</div>
+        <div class="next"><span>Sat 20 Dec · 11 am</span><span class="few">Sat 20 Dec · 4 pm · 3 seats</span><span>Sun 21 Dec · 11 am</span><span>Sat 27 Dec · 4 pm</span></div></div>
+      <p class="sample" style="margin:0">Sample prices and dates — edit before launch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOK ============ -->
+<style>
+.book{padding:clamp(24px,5vw,64px) max(5vw,18px) clamp(56px,9vw,120px)}
+.book .in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,88px);align-items:start}
+.book h2{font-size:clamp(2.4rem,5vw,4rem);margin-bottom:18px}
+.book .lede{color:var(--ink2);font-size:1.05rem;max-width:30em;margin-bottom:26px}
+.facts{list-style:none;display:grid;gap:10px;margin-bottom:30px}
+.facts li{padding-left:20px;position:relative;font-size:.98rem}
+.facts li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.facts b{font-weight:600}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who span{font-size:.82rem;font-weight:600;padding:7px 13px;border-radius:999px;border:1px solid rgba(30,41,43,.18);background:#fff}
+form{background:#fff;border:1px solid rgba(30,41,43,.1);border-radius:24px;padding:clamp(22px,3.5vw,36px);box-shadow:0 30px 60px -30px rgba(30,41,43,.3)}
+.f{margin-bottom:18px;border:0;padding:0;min-width:0}
+label,legend{display:block;font-weight:600;font-size:.9rem;margin-bottom:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg label{margin:0;font-weight:500;font-size:.85rem;text-align:center;padding:12px 8px;border:1.5px solid rgba(30,41,43,.14);border-radius:14px;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;line-height:1.25}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){border-color:var(--teal);background:rgba(58,107,108,.08);color:#2C5556}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=text],input[type=month]{width:100%;font:16px var(--sans);padding:12px 14px;border:1.5px solid rgba(30,41,43,.14);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
+input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(58,107,108,.18)}
+.size{display:flex;align-items:center;gap:14px}
+.size input{flex:1;accent-color:var(--teal);height:44px}
+.size output{font-family:var(--serif);font-size:1.7rem;font-weight:600;color:var(--teal);min-width:3.4ch;text-align:right}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.actions .btn{flex:1 1 170px}
+.err{color:#a3402a;font-size:.8rem;margin-top:6px;display:none}.bad .err{display:block}.bad input{border-color:#a3402a}
+.done{display:none;text-align:center;padding:16px 0}
+.done h3{font-size:2rem;margin:12px 0 8px}.done p{color:var(--ink2);margin-bottom:18px}
+form.sent .fields{display:none}form.sent .done{display:block}
+@media(max-width:800px){.book .in{grid-template-columns:1fr}}
+@media(max-width:460px){.seg{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+</style>
+<section class="book" id="book">
+  <div class="in">
+    <div>
+      <h2>Pull up a stool.</h2>
+      <p class="lede">Tell us who's coming and roughly when. We reply the same day with dates and the address.</p>
+      <ul class="facts">
+        <li><b>100% plant-based.</b> Nut-free &amp; gluten-free on request.</li>
+        <li><b>Beginner friendly.</b> Ingredients, aprons, tools and a recipe booklet included.</li>
+      </ul>
+      <div class="who"><span>Bridal showers</span><span>Bachelorettes</span><span>Friends</span><span>Date night</span><span>Families</span><span>Solo</span></div>
+    </div>
+    <form id="bookForm" novalidate>
+      <div class="fields">
+        <fieldset class="f"><legend>What kind of table?</legend>
+          <div class="seg">
+            <label><input type="radio" name="type" value="Open Weekend Batch" checked />Open weekend batch</label>
+            <label><input type="radio" name="type" value="Bridal Shower / Private Celebration" />Bridal shower / private</label>
+            <label><input type="radio" name="type" value="Friends / Corporate Group" />Friends / corporate</label>
+          </div>
+        </fieldset>
+        <div class="f"><label for="size">How many of you?</label><div class="size"><input type="range" id="size" min="2" max="17" value="4" /><output id="sizeOut" for="size">4</output></div></div>
+        <div class="f row2">
+          <div><label for="month">When, roughly?</label><input type="month" id="month" /></div>
+          <div><label for="name">Your name</label><div id="fName"><input type="text" id="name" autocomplete="name" required /><div class="err">Add your name.</div></div></div>
+        </div>
+        <div class="f" id="fContact"><label for="contact">WhatsApp number or email</label><input type="text" id="contact" placeholder="+91 … or you@email.com" required /><div class="err">We need a way to reply.</div></div>
+        <div class="actions"><button type="submit" class="btn btn-primary">Send inquiry</button><a class="btn btn-wa" id="wa" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+      </div>
+      <div class="done" role="status" aria-live="polite">
+        <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#3A6B6C"/><path d="M20 33l8 8 16-17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Noted, <span id="cName"></span>.</h3>
+        <p>We'll reply with dates and the studio address.</p>
+        <div class="actions"><a class="btn btn-wa" id="wa2" href="#" target="_blank" rel="noopener">Also send on WhatsApp</a><button type="button" class="btn" id="edit" style="border-color:var(--ink)">Edit</button></div>
+      </div>
+    </form>
+  </div>
+</section>
+<footer style="padding:20px max(5vw,18px) 32px;font-size:.82rem;color:var(--ink2);text-align:center">Kochi Ramen Table · vegan ramen &amp; dumpling classes, Kochi, Kerala</footer>
+
+<script>
+{
+  const WHATSAPP_NUMBER = ''; // e.g. '919876543210' (country code, no +)
+  const STAGES = ['Knife work & aromatics','Building the miso broth','Boiling the noodles','Lining the steamer','Steaming the dumplings','Plating, together'];
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad = n => String(n).padStart(2,'0');
+
+  /* ---- film ---- */
+  const track = $('#track'), stage = $('#stage'), film = $('#film'), title = $('#title'), cap = $('#cap'), capN = $('#capN'), capT = $('#capT'), close = $('#close'), ticks = $('#ticks');
+  ticks.innerHTML = STAGES.map(() => '<i></i>').join('');
+  const tickEls = [...ticks.children];
+  let target = 0, current = 0, ready = false, active = -1;
+  const LEAD = 0.07, TAIL = 0.08; // fraction of track reserved for title / closing
+
+  function measure() {
+    const r = track.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+    const f = Math.max(0, Math.min(1, (p - LEAD) / (1 - LEAD - TAIL)));
+    if (film.duration) target = f * (film.duration - 0.05);
+    title.classList.toggle('gone', p > LEAD * 0.6);
+    cap.classList.toggle('show', p > LEAD && p < 1 - TAIL * 0.6);
+    close.classList.toggle('show', p >= 1 - TAIL * 0.6);
+    const i = Math.min(STAGES.length - 1, Math.floor(f * STAGES.length));
+    if (i !== active) setStage(i);
+  }
+  function setStage(i) {
+    const first = active < 0; active = i;
+    tickEls.forEach((t,k) => { t.classList.toggle('on', k === i); t.classList.toggle('done', k < i); });
+    if (first) { capN.textContent = 'Stage ' + pad(i+1); capT.textContent = STAGES[i]; return; }
+    capT.classList.add('swap');
+    setTimeout(() => { capN.textContent = 'Stage ' + pad(i+1); capT.textContent = STAGES[i]; capT.classList.remove('swap'); }, 160);
+  }
+  function tick() {
+    if (ready && !film.seeking) {
+      const d = target - current;
+      if (Math.abs(d) > 0.02) { current += d * 0.2; film.currentTime = current; }
+    }
+    requestAnimationFrame(tick);
+  }
+  function markReady() { if (ready) return; ready = true; current = film.currentTime || 0; stage.classList.add('ready'); measure(); }
+  film.addEventListener('loadeddata', markReady);
+  film.addEventListener('canplay', markReady);
+  film.addEventListener('loadedmetadata', measure);
+  film.addEventListener('error', () => { $('.loading').textContent = 'Film unavailable'; });
+  if (film.readyState >= 2) markReady();
+  const prime = () => { const p = film.play(); if (p && p.then) p.then(() => film.pause()).catch(() => {}); };
+  addEventListener('touchstart', prime, { passive: true, once: true });
+  addEventListener('scroll', measure, { passive: true });
+  addEventListener('resize', measure);
+  setStage(0); measure(); requestAnimationFrame(tick);
+
+  /* ---- photo slots: show placeholder if the file is missing ---- */
+  document.querySelectorAll('.ph img,.face img').forEach(img => {
+    const box = img.parentElement;
+    const miss = () => box.classList.add('empty');
+    if (img.complete && img.naturalWidth === 0) miss();
+    img.addEventListener('error', miss);
+  });
+
+  /* ---- music: plays during the film, fades out after ---- */
+  const music = $('#music'), snd = $('#snd');
+  let wantSound = false, vol = 0;
+  snd.addEventListener('click', () => {
+    wantSound = !wantSound;
+    snd.classList.toggle('on', wantSound); snd.setAttribute('aria-pressed', wantSound);
+    snd.querySelector('.lbl').textContent = wantSound ? 'Sound on' : 'Listen';
+    if (wantSound) { music.volume = 0; music.play().catch(() => { wantSound = false; snd.classList.remove('on'); snd.querySelector('.lbl').textContent = 'Listen'; }); }
+    else { music.pause(); }
+  });
+  function musicTick() {
+    const r = track.getBoundingClientRect();
+    const inFilm = r.bottom > innerHeight * 0.4;
+    const goal = wantSound && inFilm ? 0.7 : 0;
+    vol += (goal - vol) * 0.04;
+    if (wantSound) {
+      if (goal > 0 && music.paused) music.play().catch(() => {});
+      if (!music.paused) { music.volume = Math.max(0, Math.min(1, vol)); if (goal === 0 && vol < 0.01) music.pause(); }
+    }
+    requestAnimationFrame(musicTick);
+  }
+  requestAnimationFrame(musicTick);
+
+  /* ---- booking ---- */
+
+  const form = $('#bookForm'), size = $('#size'), sizeOut = $('#sizeOut');
+  const sizeText = v => +v >= 17 ? '16+' : String(v);
+  size.addEventListener('input', () => { sizeOut.textContent = sizeText(size.value); });
+  try { const n = new Date(); n.setMonth(n.getMonth() + 1); $('#month').value = `${n.getFullYear()}-${pad(n.getMonth() + 1)}`; } catch (e) {}
+  function data() {
+    const m = $('#month').value; let month = 'Flexible';
+    if (m) { const [y, mo] = m.split('-').map(Number); month = new Date(y, mo - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); }
+    return { type: form.querySelector('input[name=type]:checked').value, size: sizeText(size.value) + ' guests', month, name: $('#name').value.trim(), contact: $('#contact').value.trim() };
+  }
+  function syncWA() {
+    const d = data();
+    const msg = ['Hi Kochi Ramen Table! I\'d like to book a ramen & dumpling class.', `• ${d.type}`, `• ${d.size}`, `• ${d.month}`, d.name && `• Name: ${d.name}`, d.contact && `• Contact: ${d.contact}`].filter(Boolean).join('\n');
+    const l = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    $('#wa').href = l; $('#wa2').href = l;
+  }
+  form.addEventListener('input', syncWA); form.addEventListener('change', syncWA); syncWA();
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const d = data();
+    $('#fName').classList.toggle('bad', !d.name); $('#fContact').classList.toggle('bad', !d.contact);
+    if (!d.name) return $('#name').focus();
+    if (!d.contact) return $('#contact').focus();
+    $('#cName').textContent = d.name.split(' ')[0];
+    form.classList.add('sent');
+    // To receive inquiries, POST `d` to Formspree / Netlify Forms / a Google Apps Script here.
+  });
+  $('#edit').addEventListener('click', () => form.classList.remove('sent'));
+}
+</script>
+</body>
+</html>
