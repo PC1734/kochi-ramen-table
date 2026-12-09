@@ -72,10 +72,19 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 .loading i{width:13px;height:13px;border-radius:50%;border:2px solid var(--teal);border-right-color:transparent;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .film-stage.ready .loading{opacity:0;pointer-events:none}
-@media(max-width:600px){.cap{grid-template-columns:1fr}.ticks{order:-1;padding-bottom:0}.bar .btn span{display:none}}
+.wash{position:absolute;inset:-40px;background:url(last.jpg) center/cover;filter:blur(30px) saturate(.7) brightness(.75);display:none}
+@media(max-width:600px){.brand{font-size:1.2rem}.cap{grid-template-columns:1fr}.ticks{order:-1;padding-bottom:0}.bar .btn span{display:none}}
+@media(orientation:portrait) and (max-width:820px){
+  .wash{display:block}
+  .film-stage video,.film-stage .poster{object-fit:contain;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-62%)}
+  .shade{background:linear-gradient(to top,rgba(20,30,32,.5),transparent 45%),linear-gradient(to bottom,rgba(20,30,32,.35),transparent 25%)}
+  .title{padding-bottom:clamp(28px,8vh,80px)}.title h1{font-size:clamp(2.6rem,13vw,4rem)}
+  .close{place-items:end center;padding-bottom:12vh}
+}
 </style>
 <div class="film-track" id="track">
   <div class="film-stage" id="stage">
+    <div class="wash" aria-hidden="true"></div>
     <img class="poster" src="poster.jpg" alt="" aria-hidden="true" />
     <audio id="music" src="koto.mp3" loop preload="none"></audio>
     <video id="film" src="ramen-cooking.mp4" muted playsinline preload="auto" aria-label="Watercolour film of the six stages of making vegan ramen and dumplings, controlled by scrolling"></video>
