@@ -11,7 +11,7 @@ Root cause of both: scrubbing a `<video>` via `currentTime`. Seeking is async an
 
 ## v2 plan — canvas image sequence (the Apple-product-page technique)
 1. `scripts/extract-frames.sh` turns `source/step-1..6.mp4` into `frames/desktop/NNNN.webp`
-   (1920w) and `frames/mobile/NNNN.webp` (1080w) at 12 fps (~580 frames). Tune fps/quality there.
+   (1280w, native res of the clips) and `frames/mobile/NNNN.webp` (720w) at 10 fps (~480 frames; ~38 MB / ~18 MB). Tune fps/quality there.
 2. Page draws the current frame on a full-viewport `<canvas>` (size × devicePixelRatio,
    `object-fit: cover` math on desktop/landscape, `contain` + blurred wash on portrait phones —
    keep the portrait behaviour from v1, the team liked seeing the full frame).
@@ -23,7 +23,7 @@ Root cause of both: scrubbing a `<video>` via `currentTime`. Seeking is async an
      prioritising frames near the current scroll position. Show a thin progress bar until the
      coarse pass is done; draw whichever nearest loaded frame exists meanwhile.
    - Pick desktop vs mobile set by `matchMedia('(max-width: 820px)')`.
-   - Evict nothing; ~580 bitmaps at 1920×1080 is fine on desktop. On mobile use the 1080w set.
+   - Evict nothing; ~480 bitmaps at 1280×720 is fine on desktop. On mobile use the 720w set.
 5. Frames host: NOT in this repo (GitHub Pages is fine for HTML but not ~30 MB of frames
    per deploy). Use Cloudflare R2 (free, no egress fees) or Supabase Storage (public bucket;
    2 GB/month free egress — fine for team review, tight for launch). Set a `FRAMES_BASE` const
