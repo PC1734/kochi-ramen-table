@@ -105,7 +105,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
   <div class="film-stage" id="stage">
     <div class="card">
       <img class="poster" src="poster.jpg" alt="" aria-hidden="true" />
-      <canvas id="film" role="img" aria-label="Watercolour film of the six stages of making vegan ramen and dumplings, controlled by scrolling"></canvas>
+      <canvas id="film" role="img" aria-label="Watercolour film of the five stages of making vegan ramen and dumplings, controlled by scrolling"></canvas>
       <div class="shade"></div>
     </div>
     <audio id="music" src="koto.mp3" loop preload="none"></audio>
@@ -128,7 +128,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
     </div>
 
     <div class="cap" id="cap">
-      <div><span class="n" id="capN">Stage 01</span><h2 id="capT">Knife work &amp; aromatics</h2><p class="line" id="capL"></p></div>
+      <div><span class="n" id="capN">Stage 01</span><h2 id="capT">Knife work</h2><p class="line" id="capL"></p></div>
       <div class="ticks" id="ticks"></div>
     </div>
 
@@ -153,7 +153,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 <section class="bridge" aria-label="About the class">
   <img src="last.jpg" alt="" aria-hidden="true" />
   <div>
-    <h2>Three hours. Six stages. Your hands.</h2>
+    <h2>Three hours. Five stages. Your hands.</h2>
     <p>That film is the class, start to finish. You do every stage yourself, at a long shared table in Kochi — then you eat it.</p>
   </div>
 </section>
@@ -317,13 +317,14 @@ form.sent .fields{display:none}form.sent .done{display:block}
 <script>
 {
   const WHATSAPP_NUMBER = ''; // e.g. '919876543210' (country code, no +)
-  const STAGES = [ // title (all screens) + line (phones only)
-    ['Knife work & aromatics', 'Shiitake, ginger, spring onion and bok choy. You learn the cuts that give the broth its depth.'],
-    ['Building the miso broth', 'Kombu and mushrooms simmer low. The miso goes in off the boil, so it stays sweet.'],
-    ['Boiling the noodles', 'Fresh noodles, ninety seconds, then a cold rinse so they stay springy.'],
-    ['Lining the steamer', 'Cabbage leaves go into the bamboo basket, so your hand-pleated dumplings don’t stick.'],
-    ['Steaming the dumplings', 'Eight minutes of steam. They turn glossy and a little see-through — that’s how you know.'],
-    ['Plating, together', 'Broth, noodles, dumplings, toppings. Then everyone sits down at the long table and eats.'],
+  // [title (all screens), line (phones only), first frame (0-based)]. Start frames are where that
+  // footage begins on screen (checked frame by frame); each stage gets an equal share of the scroll.
+  const STAGES = [
+    ['Knife work', 'Shiitake, ginger, carrot, spring onion and bok choy. You learn the cuts that give the broth its depth.', 0],
+    ['The broth & noodles', 'Mushrooms, ginger and kombu simmer low with a splash of soy. Then fresh noodles, boiled and drained.', 12],
+    ['Steaming', 'Cabbage leaves line the bamboo basket, the dumplings go in, the lid goes on. Eight minutes of steam.', 180],
+    ['The dumplings', 'Noodles into the bowl, then the dumplings on top, one at a time, with chopsticks.', 255],
+    ['The bowl', 'Hot broth ladled over, then bok choy, nori and spring onion. Everyone sits down and eats.', 325],
   ];
 
   const $ = s => document.querySelector(s);
@@ -331,8 +332,9 @@ form.sent .fields{display:none}form.sent .done{display:block}
   const pad = n => String(n).padStart(2,'0');
 
   /* ---- film: canvas image sequence ---- */
-  const FRAMES_BASE = 'https://phdyomwyhllzwpigmpio.supabase.co/storage/v1/object/public/ramen/frames'; // local dev: 'frames'
-  const FRAME_COUNT = 482;      // printed by scripts/extract-frames.sh
+  const FRAMES_BASE = new URLSearchParams(location.search).has('local') ? 'frames' // ?local → frames/ next to index.html
+    : 'https://phdyomwyhllzwpigmpio.supabase.co/storage/v1/object/public/ramen/frames';
+  const FRAME_COUNT = 402;      // printed by scripts/extract-frames.sh
   const COARSE = 8;             // load every 8th frame first
   const MOBILE = matchMedia('(max-width: 820px)').matches;
   const SET = MOBILE ? 'mobile' : 'desktop';
@@ -436,11 +438,12 @@ form.sent .fields{display:none}form.sent .done{display:block}
     const r = track.getBoundingClientRect();
     const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
     const f = Math.max(0, Math.min(1, (p - LEAD) / (1 - LEAD - TAIL)));
-    target = f * (FRAME_COUNT - 1);
+    const n = STAGES.length, i = Math.min(n - 1, Math.floor(f * n));
+    const a = STAGES[i][2], b = i < n - 1 ? STAGES[i + 1][2] : FRAME_COUNT - 1;
+    target = a + (f * n - i) * (b - a);
     title.classList.toggle('gone', p > LEAD * 0.6);
     cap.classList.toggle('show', p > LEAD && p < 1 - TAIL * 0.6);
     close.classList.toggle('show', p >= 1 - TAIL * 0.6);
-    const i = Math.min(STAGES.length - 1, Math.floor(f * STAGES.length));
     if (i !== active) setStage(i);
   }
   function setStage(i) {

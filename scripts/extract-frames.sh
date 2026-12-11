@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Builds the frame sequence for canvas scrubbing from the six source clips.
+# Builds the frame sequence for canvas scrubbing from the five source clips.
 # Output: frames/desktop/0001.webp … and frames/mobile/0001.webp …
-# Usage: ./scripts/extract-frames.sh [fps]   (default 10 → ~480 frames for 48 s)
+# Usage: ./scripts/extract-frames.sh [fps]   (default 10 → ~400 frames for 40 s)
 # Source clips are 1280x720, so desktop frames stay at 1280w (upscaling only adds bytes).
-# Measured: 1280w q70 ≈ 80 KB/frame (~38 MB @10fps); 720w q75 ≈ 40 KB/frame (~18 MB).
+# Measured: 1280w q70 ≈ 80 KB/frame (~34 MB @10fps); 720w q75 ≈ 40 KB/frame (~15 MB).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FPS="${1:-10}"
-LIST=$(mktemp); for n in 1 2 3 4 5 6; do echo "file '$PWD/source/step-$n.mp4'" >> "$LIST"; done
+LIST=$(mktemp); for n in 1 2 3 4 5; do echo "file '$PWD/source/step-$n.mp4'" >> "$LIST"; done
 rm -rf frames && mkdir -p frames/desktop frames/mobile
 # Full-quality intermediate: 1920x1080, padded, no audio, lossless-ish
 ffmpeg -y -v error -f concat -safe 0 -i "$LIST" \
