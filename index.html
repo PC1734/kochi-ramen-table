@@ -31,6 +31,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 <style>
 .film-track{height:720vh;position:relative;background:#263033}
 .film-stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#dfe3e6}
+.card{position:absolute;inset:0}
 .film-stage canvas,.film-stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .film-stage .poster{transition:opacity .6s}
 .film-stage.drawn .poster{opacity:0}
@@ -57,8 +58,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 .cap{position:absolute;left:clamp(18px,4vw,48px);right:clamp(18px,4vw,48px);bottom:clamp(28px,6vh,64px);color:#fff;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;opacity:0;transition:opacity .35s}
 .cap.show{opacity:1}
 .cap .n{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:#F3D9A4;display:block;margin-bottom:4px}
-.cap h2{font-size:clamp(2rem,5vw,4rem);color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.4);transition:opacity .3s,transform .3s}
-.cap h2.swap{opacity:0;transform:translateY(10px)}
+.cap h2{font-size:clamp(2rem,5vw,4rem);color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.cap h2,.cap .line{transition:opacity .3s,transform .3s}
+.cap .swap{opacity:0;transform:translateY(10px)}
+.cap .line{display:none}
 .ticks{display:flex;gap:6px;align-items:flex-end;padding-bottom:8px}
 .ticks i{display:block;padding:0;width:clamp(22px,4vw,44px);height:3px;background:rgba(255,255,255,.35);border-radius:2px;transition:background .3s,height .3s}
 .ticks i.done{background:rgba(255,255,255,.8)}.ticks i.on{background:#F3D9A4;height:5px}
@@ -71,23 +74,41 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 .loadbar{position:absolute;top:0;left:0;right:0;height:3px;z-index:4;background:rgba(247,245,240,.25);transition:opacity .5s .2s}
 .loadbar i{display:block;height:100%;background:#F3D9A4;transform-origin:left;transform:scaleX(0);transition:transform .25s}
 .film-stage.ready .loadbar{opacity:0}
-.wash{position:absolute;inset:-40px;background:url(last.jpg) center/cover;filter:blur(30px) saturate(.7) brightness(.75);display:none}
 @media(max-width:600px){.brand{font-size:1.2rem}.cap{grid-template-columns:1fr}.ticks{order:-1;padding-bottom:0}.bar .btn span{display:none}}
-@media(orientation:portrait) and (max-width:820px){
-  .wash{display:block}
-  .film-stage .poster{object-fit:contain;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-62%)}
-  .shade{background:linear-gradient(to top,rgba(20,30,32,.5),transparent 45%),linear-gradient(to bottom,rgba(20,30,32,.35),transparent 25%)}
-  .title{padding-bottom:clamp(28px,8vh,80px)}.title h1{font-size:clamp(2.6rem,13vw,4rem)}
-  .close{place-items:end center;padding-bottom:12vh}
+/* phones: cookbook page — sticky 5:4 film card, recipe text on paper below */
+@media(max-width:820px){
+  .film-track{background:var(--paper)}
+  .film-stage{background:var(--paper);display:grid;grid-template-rows:auto auto 1fr;touch-action:pan-y}
+  .bar{position:relative;grid-row:1;padding:14px 16px;color:var(--ink)}
+  .brand{color:var(--ink)}
+  .bar .btn{background:var(--ink);color:var(--paper)}.bar .btn:hover{background:#2c3a3c}
+  .snd{border-color:rgba(30,41,43,.22);background:transparent;color:var(--ink);backdrop-filter:none}.snd .eq i{background:var(--gold)}
+  .card{position:relative;inset:auto;grid-row:2;justify-self:center;width:min(calc(100% - 32px),calc((100dvh - 300px) * 1.25));aspect-ratio:5/4;border-radius:20px;overflow:hidden;background:#e4e1d8;box-shadow:0 1px 2px rgba(30,41,43,.08),0 18px 40px -22px rgba(30,41,43,.45)}
+  .shade{display:none}
+  .loadbar{background:rgba(30,41,43,.08)}.loadbar i{background:var(--teal)}
+  .title,.cap,.close{position:relative;inset:auto;grid-area:3/1;align-self:start;padding:24px 20px 0;color:var(--ink);text-align:left}
+  .title{display:block}.title h1{font-size:2.6rem;text-shadow:none;margin-bottom:12px}.title h1 em{color:var(--teal)}
+  .title p{text-shadow:none;color:var(--ink2);font-size:1rem;text-wrap:pretty}.title .hint{margin-top:20px;color:var(--ink2)}
+  .cap{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .cap .n{color:var(--teal);font-size:1.15rem}
+  .cap h2{font-size:36px;color:var(--ink);text-shadow:none}
+  .cap .line{display:block;margin-top:10px;color:var(--ink2);font-size:1rem;line-height:1.5;text-wrap:pretty;max-width:32em}
+  .ticks{order:2;margin-top:22px;padding:0;gap:6px}
+  .ticks i{flex:1;width:auto;height:2px;background:rgba(30,41,43,.14)}
+  .ticks i.done{background:rgba(30,41,43,.5)}.ticks i.on{background:var(--gold);height:3px}
+  .close{display:block}.close h2{font-size:2.4rem;color:var(--ink);text-shadow:none;margin-bottom:18px}
+  .close .row{justify-content:flex-start}
+  .close .btn-ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(30,41,43,.18)}
 }
 </style>
 <div class="film-track" id="track">
   <div class="film-stage" id="stage">
-    <div class="wash" aria-hidden="true"></div>
-    <img class="poster" src="poster.jpg" alt="" aria-hidden="true" />
+    <div class="card">
+      <img class="poster" src="poster.jpg" alt="" aria-hidden="true" />
+      <canvas id="film" role="img" aria-label="Watercolour film of the six stages of making vegan ramen and dumplings, controlled by scrolling"></canvas>
+      <div class="shade"></div>
+    </div>
     <audio id="music" src="koto.mp3" loop preload="none"></audio>
-    <canvas id="film" role="img" aria-label="Watercolour film of the six stages of making vegan ramen and dumplings, controlled by scrolling"></canvas>
-    <div class="shade"></div>
     <div class="loadbar" role="progressbar" aria-label="Warming the broth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadFill"></i></div>
 
     <div class="bar">
@@ -107,7 +128,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
     </div>
 
     <div class="cap" id="cap">
-      <div><span class="n" id="capN">Stage 01</span><h2 id="capT">Knife work &amp; aromatics</h2></div>
+      <div><span class="n" id="capN">Stage 01</span><h2 id="capT">Knife work &amp; aromatics</h2><p class="line" id="capL"></p></div>
       <div class="ticks" id="ticks"></div>
     </div>
 
@@ -296,25 +317,32 @@ form.sent .fields{display:none}form.sent .done{display:block}
 <script>
 {
   const WHATSAPP_NUMBER = ''; // e.g. '919876543210' (country code, no +)
-  const STAGES = ['Knife work & aromatics','Building the miso broth','Boiling the noodles','Lining the steamer','Steaming the dumplings','Plating, together'];
+  const STAGES = [ // title (all screens) + line (phones only)
+    ['Knife work & aromatics', 'Shiitake, ginger, spring onion and bok choy. You learn the cuts that give the broth its depth.'],
+    ['Building the miso broth', 'Kombu and mushrooms simmer low. The miso goes in off the boil, so it stays sweet.'],
+    ['Boiling the noodles', 'Fresh noodles, ninety seconds, then a cold rinse so they stay springy.'],
+    ['Lining the steamer', 'Cabbage leaves go into the bamboo basket, so your hand-pleated dumplings don’t stick.'],
+    ['Steaming the dumplings', 'Eight minutes of steam. They turn glossy and a little see-through — that’s how you know.'],
+    ['Plating, together', 'Broth, noodles, dumplings, toppings. Then everyone sits down at the long table and eats.'],
+  ];
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pad = n => String(n).padStart(2,'0');
 
   /* ---- film: canvas image sequence ---- */
-  const FRAMES_BASE = 'frames'; // local dev. For deploy: e.g. 'https://pub-xxxx.r2.dev/kochi' (no trailing slash; CORS must allow GET)
+  const FRAMES_BASE = 'https://phdyomwyhllzwpigmpio.supabase.co/storage/v1/object/public/ramen/frames'; // local dev: 'frames'
   const FRAME_COUNT = 482;      // printed by scripts/extract-frames.sh
   const COARSE = 8;             // load every 8th frame first
   const MOBILE = matchMedia('(max-width: 820px)').matches;
   const SET = MOBILE ? 'mobile' : 'desktop';
   // Keeping all 482 decoded would cost ~1.8 GB (desktop) / ~560 MB (mobile) — enough to crash iOS Safari.
-  // So: every frame's compressed blob is kept, but only coarse frames + a window around the playhead stay decoded.
-  const KEEP = MOBILE ? 40 : 60;
-  const portrait = matchMedia('(orientation: portrait) and (max-width: 820px)');
+  // So: every frame's compressed blob is kept, but only a window around the playhead stays decoded
+  // (~60 frames on phones; desktop also pins every coarse frame so fast jumps always have something close).
+  const KEEP = MOBILE ? 30 : 60;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const track = $('#track'), stage = $('#stage'), film = $('#film'), title = $('#title'), cap = $('#cap'), capN = $('#capN'), capT = $('#capT'), close = $('#close'), ticks = $('#ticks');
+  const track = $('#track'), stage = $('#stage'), film = $('#film'), title = $('#title'), cap = $('#cap'), capN = $('#capN'), capT = $('#capT'), capL = $('#capL'), close = $('#close'), ticks = $('#ticks');
   const ctx = film.getContext('2d'), loadBar = $('.loadbar'), loadFill = $('#loadFill');
   ticks.innerHTML = STAGES.map(() => '<i></i>').join('');
   const tickEls = [...ticks.children];
@@ -327,7 +355,8 @@ form.sent .fields{display:none}form.sent .done{display:block}
   const coarse = [...Array(FRAME_COUNT).keys()].filter(isCoarse);
   let coarseLeft = coarse.length, nextCoarse = 0, inflight = 0, index = 0, center = 0, drawn = -1;
   const url = i => `${FRAMES_BASE}/${SET}/${String(i + 1).padStart(4, '0')}.webp`;
-  const inWindow = i => isCoarse(i) || Math.abs(i - center) <= KEEP;
+  const pinned = i => !MOBILE && isCoarse(i);
+  const inWindow = i => pinned(i) || Math.abs(i - center) <= KEEP;
   const decode = b => window.createImageBitmap ? createImageBitmap(b) : new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(b); });
 
   function nextToFetch() {
@@ -345,7 +374,7 @@ form.sent .fields{display:none}form.sent .done{display:block}
       status[i] = 1; inflight++;
       fetch(url(i))
         .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-        .then(b => { blobs[i] = b; status[i] = 2; if (isCoarse(i)) wantDecode(i); })
+        .then(b => { blobs[i] = b; status[i] = 2; if (pinned(i)) wantDecode(i); })
         .catch(() => { status[i] = 3; })
         .finally(() => {
           inflight--;
@@ -387,11 +416,8 @@ form.sent .fields{display:none}form.sent .done{display:block}
     const b = bmps[i], cw = film.width, ch = film.height, iw = b.width, ih = b.height;
     ctx.clearRect(0, 0, cw, ch);
     ctx.imageSmoothingQuality = 'high';
-    if (portrait.matches) { // contain, sitting a little above centre over the blurred wash (as in v1)
-      const h = cw * ih / iw; ctx.drawImage(b, 0, ch / 2 - h * 0.62, cw, h);
-    } else { // cover
-      const s = Math.max(cw / iw, ch / ih), w = iw * s, h = ih * s; ctx.drawImage(b, (cw - w) / 2, (ch - h) / 2, w, h);
-    }
+    const s = Math.max(cw / iw, ch / ih), w = iw * s, h = ih * s; // cover: full screen on desktop, the 5:4 card on phones
+    ctx.drawImage(b, (cw - w) / 2, (ch - h) / 2, w, h);
     drawn = i;
     stage.classList.add('drawn');
   }
@@ -420,9 +446,10 @@ form.sent .fields{display:none}form.sent .done{display:block}
   function setStage(i) {
     const first = active < 0; active = i;
     tickEls.forEach((t,k) => { t.classList.toggle('on', k === i); t.classList.toggle('done', k < i); });
-    if (first) { capN.textContent = 'Stage ' + pad(i+1); capT.textContent = STAGES[i]; return; }
-    capT.classList.add('swap');
-    setTimeout(() => { capN.textContent = 'Stage ' + pad(i+1); capT.textContent = STAGES[i]; capT.classList.remove('swap'); }, 160);
+    const fill = () => { capN.textContent = 'Stage ' + pad(i+1); [capT.textContent, capL.textContent] = STAGES[i]; capT.classList.remove('swap'); capL.classList.remove('swap'); };
+    if (first) return fill();
+    capT.classList.add('swap'); capL.classList.add('swap');
+    setTimeout(fill, 160);
   }
   addEventListener('scroll', measure, { passive: true });
   addEventListener('resize', () => { fitCanvas(); measure(); });
