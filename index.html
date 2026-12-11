@@ -338,7 +338,7 @@ form.sent .fields{display:none}form.sent .done{display:block}
   const COARSE = 8;             // load every 8th frame first
   const MOBILE = matchMedia('(max-width: 820px)').matches;
   const SET = MOBILE ? 'mobile' : 'desktop';
-  // Keeping all 482 decoded would cost ~1.8 GB (desktop) / ~560 MB (mobile) — enough to crash iOS Safari.
+  // Keeping all 402 decoded would cost ~1.5 GB (desktop) / ~470 MB (mobile) — enough to crash iOS Safari.
   // So: every frame's compressed blob is kept, but only a window around the playhead stays decoded
   // (~60 frames on phones; desktop also pins every coarse frame so fast jumps always have something close).
   const KEEP = MOBILE ? 30 : 60;
