@@ -1,3 +1,4 @@
 frames/
 /tmp/
 .DS_Store
+.env
