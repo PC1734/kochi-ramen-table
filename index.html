@@ -61,7 +61,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 .cap h2{font-size:clamp(2rem,5vw,4rem);color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.4)}
 .cap h2,.cap .line{transition:opacity .3s,transform .3s}
 .cap .swap{opacity:0;transform:translateY(10px)}
-.cap .line{display:none}
+.cap .line{margin-top:12px;max-width:34em;font-size:clamp(1rem,1.25vw,1.15rem);font-weight:500;line-height:1.5;text-wrap:pretty;text-shadow:0 1px 12px rgba(0,0,0,.45)}
 .ticks{display:flex;gap:6px;align-items:flex-end;padding-bottom:8px}
 .ticks i{display:block;padding:0;width:clamp(22px,4vw,44px);height:3px;background:rgba(255,255,255,.35);border-radius:2px;transition:background .3s,height .3s}
 .ticks i.done{background:rgba(255,255,255,.8)}.ticks i.on{background:#F3D9A4;height:5px}
@@ -92,7 +92,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
   .cap{display:flex;flex-direction:column;align-items:stretch;gap:0}
   .cap .n{color:var(--teal);font-size:1.15rem}
   .cap h2{font-size:36px;color:var(--ink);text-shadow:none}
-  .cap .line{display:block;margin-top:10px;color:var(--ink2);font-size:1rem;line-height:1.5;text-wrap:pretty;max-width:32em}
+  .cap .line{margin-top:10px;font-weight:400;text-shadow:none;color:var(--ink2);font-size:1rem;line-height:1.5;text-wrap:pretty;max-width:32em}
   .ticks{order:2;margin-top:22px;padding:0;gap:6px}
   .ticks i{flex:1;width:auto;height:2px;background:rgba(30,41,43,.14)}
   .ticks i.done{background:rgba(30,41,43,.5)}.ticks i.on{background:var(--gold);height:3px}
@@ -128,7 +128,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
     </div>
 
     <div class="cap" id="cap">
-      <div><span class="n" id="capN">Stage 01</span><h2 id="capT">Knife work</h2><p class="line" id="capL"></p></div>
+      <div><span class="n" id="capN"></span><h2 id="capT"></h2><p class="line" id="capL"></p></div>
       <div class="ticks" id="ticks"></div>
     </div>
 
@@ -317,14 +317,14 @@ form.sent .fields{display:none}form.sent .done{display:block}
 <script>
 {
   const WHATSAPP_NUMBER = ''; // e.g. '919876543210' (country code, no +)
-  // [title (all screens), line (phones only), first frame (0-based)]. Start frames are where that
-  // footage begins on screen (checked frame by frame); each stage gets an equal share of the scroll.
+  // The one source of stage copy — desktop (over the film) and phones (under the card) both read it.
+  // from = first frame (0-based) where that footage starts on screen; each stage gets an equal share of the scroll.
   const STAGES = [
-    ['Knife work', 'Shiitake, ginger, carrot, spring onion and bok choy. You learn the cuts that give the broth its depth.', 0],
-    ['The broth & noodles', 'Mushrooms, ginger and kombu simmer low with a splash of soy. Then fresh noodles, boiled and drained.', 12],
-    ['Steaming', 'Cabbage leaves line the bamboo basket, the dumplings go in, the lid goes on. Eight minutes of steam.', 180],
-    ['The dumplings', 'Noodles into the bowl, then the dumplings on top, one at a time, with chopsticks.', 255],
-    ['The bowl', 'Hot broth ladled over, then bok choy, nori and spring onion. Everyone sits down and eats.', 325],
+    { n: 'Stage 01', title: 'Knife work',          line: 'Shiitake, ginger, carrot, spring onion and bok choy. You learn the cuts that give the broth its depth.', from: 0 },
+    { n: 'Stage 02', title: 'The broth & noodles', line: 'Mushrooms, ginger and kombu simmer low with a splash of soy. Then fresh noodles, boiled and drained.', from: 12 },
+    { n: 'Stage 03', title: 'Steaming',            line: 'Cabbage leaves line the bamboo basket, the dumplings go in, the lid goes on. Eight minutes of steam.', from: 180 },
+    { n: 'Stage 04', title: 'The dumplings',       line: 'Noodles into the bowl, then the dumplings on top, one at a time, with chopsticks.', from: 255 },
+    { n: 'Stage 05', title: 'The bowl',            line: 'Hot broth ladled over, then bok choy, nori and spring onion. Everyone sits down and eats.', from: 325 },
   ];
 
   const $ = s => document.querySelector(s);
@@ -439,7 +439,7 @@ form.sent .fields{display:none}form.sent .done{display:block}
     const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
     const f = Math.max(0, Math.min(1, (p - LEAD) / (1 - LEAD - TAIL)));
     const n = STAGES.length, i = Math.min(n - 1, Math.floor(f * n));
-    const a = STAGES[i][2], b = i < n - 1 ? STAGES[i + 1][2] : FRAME_COUNT - 1;
+    const a = STAGES[i].from, b = i < n - 1 ? STAGES[i + 1].from : FRAME_COUNT - 1;
     target = a + (f * n - i) * (b - a);
     title.classList.toggle('gone', p > LEAD * 0.6);
     cap.classList.toggle('show', p > LEAD && p < 1 - TAIL * 0.6);
@@ -449,7 +449,7 @@ form.sent .fields{display:none}form.sent .done{display:block}
   function setStage(i) {
     const first = active < 0; active = i;
     tickEls.forEach((t,k) => { t.classList.toggle('on', k === i); t.classList.toggle('done', k < i); });
-    const fill = () => { capN.textContent = 'Stage ' + pad(i+1); [capT.textContent, capL.textContent] = STAGES[i]; capT.classList.remove('swap'); capL.classList.remove('swap'); };
+    const fill = () => { const s = STAGES[i]; capN.textContent = s.n; capT.textContent = s.title; capL.textContent = s.line; capT.classList.remove('swap'); capL.classList.remove('swap'); };
     if (first) return fill();
     capT.classList.add('swap'); capL.classList.add('swap');
     setTimeout(fill, 160);
