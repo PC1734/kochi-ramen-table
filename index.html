@@ -31,9 +31,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 <style>
 .film-track{height:720vh;position:relative;background:#263033}
 .film-stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#dfe3e6}
-.film-stage video,.film-stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.film-stage canvas,.film-stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .film-stage .poster{transition:opacity .6s}
-.film-stage.ready .poster{opacity:0}
+.film-stage.drawn .poster{opacity:0}
 .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,30,32,.58) 0%,rgba(20,30,32,.12) 38%,transparent 60%),linear-gradient(to bottom,rgba(20,30,32,.35),transparent 22%);pointer-events:none}
 /* top bar */
 .bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,4vw,48px);color:#fff;z-index:3}
@@ -60,7 +60,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 .cap h2{font-size:clamp(2rem,5vw,4rem);color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.4);transition:opacity .3s,transform .3s}
 .cap h2.swap{opacity:0;transform:translateY(10px)}
 .ticks{display:flex;gap:6px;align-items:flex-end;padding-bottom:8px}
-.ticks i{display:block;width:clamp(22px,4vw,44px);height:3px;background:rgba(255,255,255,.35);border-radius:2px;transition:background .3s,height .3s}
+.ticks i{display:block;padding:0;width:clamp(22px,4vw,44px);height:3px;background:rgba(255,255,255,.35);border-radius:2px;transition:background .3s,height .3s}
 .ticks i.done{background:rgba(255,255,255,.8)}.ticks i.on{background:#F3D9A4;height:5px}
 /* closing overlay */
 .close{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;z-index:2;opacity:0;transition:opacity .45s;pointer-events:none;padding:0 6vw}
@@ -68,15 +68,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
 .close h2{font-size:clamp(2.4rem,6.5vw,5rem);color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.4);margin-bottom:22px}
 .close .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .close .btn-ghost{background:rgba(247,245,240,.92);color:var(--ink)}
-.loading{position:absolute;left:50%;bottom:50%;transform:translate(-50%,50%);background:rgba(247,245,240,.9);color:var(--ink);padding:9px 16px;border-radius:999px;font-size:.85rem;font-weight:600;z-index:4;display:flex;gap:9px;align-items:center;transition:opacity .4s}
-.loading i{width:13px;height:13px;border-radius:50%;border:2px solid var(--teal);border-right-color:transparent;animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.film-stage.ready .loading{opacity:0;pointer-events:none}
+.loadbar{position:absolute;top:0;left:0;right:0;height:3px;z-index:4;background:rgba(247,245,240,.25);transition:opacity .5s .2s}
+.loadbar i{display:block;height:100%;background:#F3D9A4;transform-origin:left;transform:scaleX(0);transition:transform .25s}
+.film-stage.ready .loadbar{opacity:0}
 .wash{position:absolute;inset:-40px;background:url(last.jpg) center/cover;filter:blur(30px) saturate(.7) brightness(.75);display:none}
 @media(max-width:600px){.brand{font-size:1.2rem}.cap{grid-template-columns:1fr}.ticks{order:-1;padding-bottom:0}.bar .btn span{display:none}}
 @media(orientation:portrait) and (max-width:820px){
   .wash{display:block}
-  .film-stage video,.film-stage .poster{object-fit:contain;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-62%)}
+  .film-stage .poster{object-fit:contain;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-62%)}
   .shade{background:linear-gradient(to top,rgba(20,30,32,.5),transparent 45%),linear-gradient(to bottom,rgba(20,30,32,.35),transparent 25%)}
   .title{padding-bottom:clamp(28px,8vh,80px)}.title h1{font-size:clamp(2.6rem,13vw,4rem)}
   .close{place-items:end center;padding-bottom:12vh}
@@ -87,9 +86,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.02;text-wrap:bal
     <div class="wash" aria-hidden="true"></div>
     <img class="poster" src="poster.jpg" alt="" aria-hidden="true" />
     <audio id="music" src="koto.mp3" loop preload="none"></audio>
-    <video id="film" src="ramen-cooking.mp4" muted playsinline preload="auto" aria-label="Watercolour film of the six stages of making vegan ramen and dumplings, controlled by scrolling"></video>
+    <canvas id="film" role="img" aria-label="Watercolour film of the six stages of making vegan ramen and dumplings, controlled by scrolling"></canvas>
     <div class="shade"></div>
-    <div class="loading"><i></i>Warming the broth…</div>
+    <div class="loadbar" role="progressbar" aria-label="Warming the broth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadFill"></i></div>
 
     <div class="bar">
       <a href="#top" class="brand">Kochi Ramen Table</a>
@@ -303,18 +302,115 @@ form.sent .fields{display:none}form.sent .done{display:block}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pad = n => String(n).padStart(2,'0');
 
-  /* ---- film ---- */
+  /* ---- film: canvas image sequence ---- */
+  const FRAMES_BASE = 'frames'; // local dev. For deploy: e.g. 'https://pub-xxxx.r2.dev/kochi' (no trailing slash; CORS must allow GET)
+  const FRAME_COUNT = 482;      // printed by scripts/extract-frames.sh
+  const COARSE = 8;             // load every 8th frame first
+  const MOBILE = matchMedia('(max-width: 820px)').matches;
+  const SET = MOBILE ? 'mobile' : 'desktop';
+  // Keeping all 482 decoded would cost ~1.8 GB (desktop) / ~560 MB (mobile) — enough to crash iOS Safari.
+  // So: every frame's compressed blob is kept, but only coarse frames + a window around the playhead stay decoded.
+  const KEEP = MOBILE ? 40 : 60;
+  const portrait = matchMedia('(orientation: portrait) and (max-width: 820px)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
   const track = $('#track'), stage = $('#stage'), film = $('#film'), title = $('#title'), cap = $('#cap'), capN = $('#capN'), capT = $('#capT'), close = $('#close'), ticks = $('#ticks');
+  const ctx = film.getContext('2d'), loadBar = $('.loadbar'), loadFill = $('#loadFill');
   ticks.innerHTML = STAGES.map(() => '<i></i>').join('');
   const tickEls = [...ticks.children];
-  let target = 0, current = 0, ready = false, active = -1;
+  let target = 0, active = -1;
   const LEAD = 0.07, TAIL = 0.08; // fraction of track reserved for title / closing
+
+  const blobs = [], bmps = [], status = new Uint8Array(FRAME_COUNT); // 0 idle · 1 fetching · 2 fetched · 3 failed
+  const decoding = new Set();
+  const isCoarse = i => i % COARSE === 0 || i === FRAME_COUNT - 1;
+  const coarse = [...Array(FRAME_COUNT).keys()].filter(isCoarse);
+  let coarseLeft = coarse.length, nextCoarse = 0, inflight = 0, index = 0, center = 0, drawn = -1;
+  const url = i => `${FRAMES_BASE}/${SET}/${String(i + 1).padStart(4, '0')}.webp`;
+  const inWindow = i => isCoarse(i) || Math.abs(i - center) <= KEEP;
+  const decode = b => window.createImageBitmap ? createImageBitmap(b) : new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(b); });
+
+  function nextToFetch() {
+    while (nextCoarse < coarse.length) { const i = coarse[nextCoarse++]; if (!status[i]) return i; }
+    const t = Math.round(target); // then fill gaps, nearest to where the reader is
+    for (let d = 0; d < FRAME_COUNT; d++) {
+      if (t + d < FRAME_COUNT && !status[t + d]) return t + d;
+      if (t - d >= 0 && !status[t - d]) return t - d;
+    }
+    return -1;
+  }
+  function pump() {
+    while (inflight < 6) {
+      const i = nextToFetch(); if (i < 0) return;
+      status[i] = 1; inflight++;
+      fetch(url(i))
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(b => { blobs[i] = b; status[i] = 2; if (isCoarse(i)) wantDecode(i); })
+        .catch(() => { status[i] = 3; })
+        .finally(() => {
+          inflight--;
+          if (isCoarse(i)) {
+            coarseLeft--;
+            const pct = Math.round(100 * (1 - coarseLeft / coarse.length));
+            loadFill.style.transform = `scaleX(${pct / 100})`; loadBar.setAttribute('aria-valuenow', pct);
+            if (!coarseLeft) stage.classList.add('ready');
+          }
+          pump();
+        });
+    }
+  }
+  function wantDecode(i) {
+    if (!blobs[i] || bmps[i] || decoding.has(i)) return;
+    decoding.add(i);
+    decode(blobs[i])
+      .then(b => { if (inWindow(i)) bmps[i] = b; else if (b.close) b.close(); })
+      .catch(() => {})
+      .finally(() => decoding.delete(i));
+  }
+  function recentre(c) {
+    center = c;
+    for (let i = 0; i < FRAME_COUNT; i++) if (bmps[i] && !inWindow(i)) { if (bmps[i].close) bmps[i].close(); bmps[i] = undefined; }
+  }
+  function fillWindow() { // nearest first, a few decodes at a time
+    for (let d = 0; d <= KEEP && decoding.size < 4; d++) { wantDecode(center + d); wantDecode(center - d); }
+  }
+  function nearest(i) {
+    for (let d = 0; d < FRAME_COUNT; d++) { if (bmps[i + d]) return i + d; if (bmps[i - d]) return i - d; }
+    return -1;
+  }
+  function fitCanvas() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(film.clientWidth * dpr), h = Math.round(film.clientHeight * dpr);
+    if (film.width !== w || film.height !== h) { film.width = w; film.height = h; drawn = -1; }
+  }
+  function draw(i) {
+    const b = bmps[i], cw = film.width, ch = film.height, iw = b.width, ih = b.height;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.imageSmoothingQuality = 'high';
+    if (portrait.matches) { // contain, sitting a little above centre over the blurred wash (as in v1)
+      const h = cw * ih / iw; ctx.drawImage(b, 0, ch / 2 - h * 0.62, cw, h);
+    } else { // cover
+      const s = Math.max(cw / iw, ch / ih), w = iw * s, h = ih * s; ctx.drawImage(b, (cw - w) / 2, (ch - h) / 2, w, h);
+    }
+    drawn = i;
+    stage.classList.add('drawn');
+  }
+  function tick() {
+    index += (target - index) * (reduce.matches ? 1 : 0.2);
+    if (Math.abs(target - index) < 0.01) index = target;
+    const want = Math.round(index);
+    if (want !== center) recentre(want);
+    fillWindow();
+    const best = nearest(want);
+    if (best >= 0 && best !== drawn) draw(best);
+    requestAnimationFrame(tick);
+  }
 
   function measure() {
     const r = track.getBoundingClientRect();
     const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
     const f = Math.max(0, Math.min(1, (p - LEAD) / (1 - LEAD - TAIL)));
-    if (film.duration) target = f * (film.duration - 0.05);
+    target = f * (FRAME_COUNT - 1);
     title.classList.toggle('gone', p > LEAD * 0.6);
     cap.classList.toggle('show', p > LEAD && p < 1 - TAIL * 0.6);
     close.classList.toggle('show', p >= 1 - TAIL * 0.6);
@@ -328,24 +424,9 @@ form.sent .fields{display:none}form.sent .done{display:block}
     capT.classList.add('swap');
     setTimeout(() => { capN.textContent = 'Stage ' + pad(i+1); capT.textContent = STAGES[i]; capT.classList.remove('swap'); }, 160);
   }
-  function tick() {
-    if (ready && !film.seeking) {
-      const d = target - current;
-      if (Math.abs(d) > 0.02) { current += d * 0.2; film.currentTime = current; }
-    }
-    requestAnimationFrame(tick);
-  }
-  function markReady() { if (ready) return; ready = true; current = film.currentTime || 0; stage.classList.add('ready'); measure(); }
-  film.addEventListener('loadeddata', markReady);
-  film.addEventListener('canplay', markReady);
-  film.addEventListener('loadedmetadata', measure);
-  film.addEventListener('error', () => { $('.loading').textContent = 'Film unavailable'; });
-  if (film.readyState >= 2) markReady();
-  const prime = () => { const p = film.play(); if (p && p.then) p.then(() => film.pause()).catch(() => {}); };
-  addEventListener('touchstart', prime, { passive: true, once: true });
   addEventListener('scroll', measure, { passive: true });
-  addEventListener('resize', measure);
-  setStage(0); measure(); requestAnimationFrame(tick);
+  addEventListener('resize', () => { fitCanvas(); measure(); });
+  setStage(0); fitCanvas(); measure(); index = target; pump(); requestAnimationFrame(tick);
 
   /* ---- photo slots: show placeholder if the file is missing ---- */
   document.querySelectorAll('.ph img,.face img').forEach(img => {
